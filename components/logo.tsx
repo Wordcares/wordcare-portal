@@ -19,7 +19,7 @@ export function Logo({
       aria-label="Wordcare Immigration & Education"
     >
       <Image
-        src="/wordcare-logo.png"
+        src="/wordcare-logo.jpeg"
         alt="Wordcare Immigration & Education"
         width={180}
         height={70}
