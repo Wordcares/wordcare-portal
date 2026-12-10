@@ -43,20 +43,56 @@ function loginEmail(clientCode: string, email: string | null) {
 
 async function createLogin(clientId: string, clientCode: string, email: string | null, password: string) {
   const admin = createAdminClient();
+  const metadata = { kind: "client", client_id: clientId };
+  const primaryEmail = loginEmail(clientCode, email);
+  const internalEmail = loginEmail(clientCode, null);
+
+  // A real email may already belong to a staff member or a family member.
+  // In that case use the unique client-code address for this portal identity.
   let res = await admin.auth.admin.createUser({
-    email: loginEmail(clientCode, email), password, email_confirm: true, app_metadata: { kind: "client", client_id: clientId },
+    email: primaryEmail,
+    password,
+    email_confirm: true,
+    app_metadata: metadata,
   });
-  if (res.error && email) {
-    // email already used by another account (e.g. shared family email): fall back to an internal address
+  if (res.error && email && primaryEmail.toLowerCase() !== internalEmail.toLowerCase()) {
+    const primaryError = res.error;
     res = await admin.auth.admin.createUser({
-      email: loginEmail(clientCode, null), password, email_confirm: true, app_metadata: { kind: "client", client_id: clientId },
+      email: internalEmail,
+      password,
+      email_confirm: true,
+      app_metadata: metadata,
     });
+    if (res.error) {
+      console.error("[client-login] Could not create either client auth identity", {
+        clientId,
+        primaryEmailError: primaryError.message,
+        internalEmailError: res.error.message,
+      });
+      return { error: `Portal login could not be created. Supabase reported: ${res.error.message}` };
+    }
   }
-  if (res.error || !res.data.user) return { error: "The login account could not be created." };
-  const { error } = await admin.from("clients").update({ auth_user_id: res.data.user.id }).eq("id", clientId);
-  if (error) {
-    await admin.auth.admin.deleteUser(res.data.user.id);
-    return { error: "The login account could not be linked to the client." };
+  if (res.error || !res.data.user) {
+    const reason = res.error?.message ?? "Supabase did not return a user record.";
+    console.error("[client-login] Auth user creation failed", { clientId, reason });
+    return { error: `Portal login could not be created. Supabase reported: ${reason}` };
+  }
+
+  const { data: linkedClient, error: linkError } = await admin
+    .from("clients")
+    .update({ auth_user_id: res.data.user.id })
+    .eq("id", clientId)
+    .select("id")
+    .maybeSingle();
+  if (linkError || !linkedClient) {
+    // Keep the auth identity for diagnosis/retry; deleting it here can make a
+    // subsequent retry fail if the provider has not fully released the email.
+    console.error("[client-login] Auth user created but client link failed", {
+      clientId,
+      authUserId: res.data.user.id,
+      reason: linkError?.message ?? "No matching client row was updated.",
+    });
+    return { error: `The login account was created but could not be linked. Database reported: ${linkError?.message ?? "No matching client record was found in the configured Supabase project."}` };
   }
   return { ok: true };
 }
@@ -93,7 +129,7 @@ export async function createClientAction(_prev: ActionState, formData: FormData)
     const password = chosen ?? generateTempPassword();
     const res = await createLogin(client.id, client.client_code, parsed.data.email, password);
     if (res.ok) secret = chosen ? undefined : password;
-    else note = " The portal login could not be created; try again from the client page.";
+    else note = ` The client profile was saved, but portal login creation failed: ${res.error} Open this client's record and use “Create portal login” to retry after correcting the reported issue.`;
   }
   revalidatePath("/admin/clients");
   return {
