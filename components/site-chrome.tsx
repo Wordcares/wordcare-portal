@@ -33,7 +33,9 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-3">
         <div className="space-y-3">
           <Logo light />
-          <p className="text-sm">Wordcare Consultants Pvt Ltd. Study, immigration and visit visa guidance.</p>
+          <p className="text-sm">Wordcare Consultants Pvt Ltd.
+            <br />
+            Study, immigration and visit visa guidance.</p>
         </div>
         <div className="space-y-2 text-sm">
           <p className="font-semibold text-white">Contact</p>
