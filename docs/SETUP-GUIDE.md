@@ -115,10 +115,10 @@ You will put the portal live at **portal.wordcares.com** using three online serv
 
 ## Step 8: Changing text later (phone, email, office hours)
 
-1. On GitHub, open the `wordcare-portal` repository and go to `components/site-chrome.tsx`.
+1. On GitHub, open the `wordcare-portal` repository and go to `lib/contact.ts`.
 2. Click the ✏️ pencil icon. Change the phone number, email and address near the top of the file.
 3. Click **Commit changes**. Vercel updates the live site automatically in about 2 minutes.
-4. Office hours are in `components/contact-details.tsx`, edited the same way.
+4. Office hours are in the same file. The counsellors' WhatsApp numbers are in `lib/whatsapp.ts`.
 
 ## Before you go live
 

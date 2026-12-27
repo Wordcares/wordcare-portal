@@ -8,9 +8,12 @@ export const metadata: Metadata = { title: { default: "Admin", template: "%s · 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const staff = await requireStaff();
   const supabase = await createClient();
-  const { count } = await supabase.from("contact_messages").select("id", { count: "exact", head: true }).eq("is_handled", false);
+  const [messages, requests] = await Promise.all([
+    supabase.from("contact_messages").select("id", { count: "exact", head: true }).eq("is_handled", false),
+    supabase.from("application_requests").select("id", { count: "exact", head: true }).eq("status", "new"),
+  ]);
   return (
-    <AdminShell name={staff.full_name} role={staff.role} unreadMessages={count ?? 0}>
+    <AdminShell name={staff.full_name} role={staff.role} unreadMessages={messages.count ?? 0} newRequests={requests.count ?? 0}>
       {children}
     </AdminShell>
   );

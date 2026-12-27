@@ -2,24 +2,21 @@ import Link from "next/link";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
-
-export const CONTACT = {
-  phone: "+92 321 4115520",
-  email: "info@wordcares.com",
-  address: "952-C Faisal Town, Lahore",
-  website: "https://wordcares.com",
-};
+import { CONTACT } from "@/lib/contact";
 
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/90 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
         <Logo />
-        <nav className="flex items-center gap-1 text-sm font-medium sm:gap-4">
+        <nav className="flex items-center gap-2 text-sm font-medium sm:gap-3">
           <Link href="/contact" className="hidden px-2 text-slate-600 hover:text-navy sm:inline">Contact</Link>
           <a href={CONTACT.website} className="hidden px-2 text-slate-600 hover:text-navy sm:inline">wordcares.com</a>
-          <Button asChild variant="brand" size="sm">
+          <Button asChild variant="outline" size="sm">
             <Link href="/login">Client Login</Link>
+          </Button>
+          <Button asChild variant="brand" size="sm">
+            <Link href="/apply">Apply</Link>
           </Button>
         </nav>
       </div>
@@ -45,6 +42,7 @@ export function SiteFooter() {
         </div>
         <div className="space-y-2 text-sm">
           <p className="font-semibold text-white">Portal</p>
+          <p><Link href="/apply" className="hover:text-white">Apply</Link></p>
           <p><Link href="/login" className="hover:text-white">Client Login</Link></p>
           <p><Link href="/contact" className="hover:text-white">Contact Wordcare</Link></p>
           <p><Link href="/privacy" className="hover:text-white">Privacy Policy</Link></p>

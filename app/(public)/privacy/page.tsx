@@ -13,6 +13,7 @@ export default function PrivacyPage() {
       <ul className="list-disc space-y-1 pl-6">
         <li>Identity and contact details: name, passport number, CNIC, date of birth, phone, email and address.</li>
         <li>Application information: education, employment, travel history, financial and family documents you provide.</li>
+        <li>Application form answers: what you tell us in the study, visit or immigration form, before you become a client.</li>
         <li>Account information: login activity and security logs.</li>
       </ul>
       <h2>3. How we use it</h2>
@@ -26,6 +27,7 @@ export default function PrivacyPage() {
       </ul>
       <h2>5. Sharing</h2>
       <p>We share information only with the institutions and authorities involved in your application, with service providers who host our systems under confidentiality, or where the law requires. We do not sell your data.</p>
+      <p>Questions typed into the automated assistant are sent to Anthropic, the company that provides the AI service, to write a reply. We do not save these conversations in the portal, and our provider may keep them for a limited time under its own terms. Please do not type passport, CNIC or card numbers there. Messages you send on WhatsApp are also handled by WhatsApp under its own terms.</p>
       <h2>6. How long we keep it</h2>
       <p>We keep your records for as long as your file is active and for a reasonable period afterwards to meet legal, accounting and dispute-resolution requirements, after which they are deleted.</p>
       <h2>7. Your rights</h2>

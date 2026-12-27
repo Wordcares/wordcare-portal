@@ -15,9 +15,9 @@ The client portal and admin system for **Wordcare Immigration & Education** (Wor
 
 | Area | Pages |
 |---|---|
-| Public | Home, Client Login, Forgot / Reset Password, Contact, Privacy Policy, Terms & Conditions |
+| Public | Home, Apply (study, visit and immigration forms), chat assistant and counsellor WhatsApp buttons, Client Login, Forgot / Reset Password, Contact, Privacy Policy, Terms & Conditions |
 | Client portal | Dashboard, My Applications, Application details (progress ring and breakdown), Timeline and history, Documents and attestation (with secure upload), Appointments, Payments, Notifications, Contact Wordcare, Change Password |
-| Admin (`/admin`) | Dashboard (12 statistics and 4 charts), Clients (search, filters, register, edit, passport, login create/reset, activate/deactivate, photo), Applications (filters, create, full case management in 7 tabs), Appointments, Payments, Messages, Workflows editor, Settings (countries, subcategories, document checklists), Employees and roles, Audit log, My Password |
+| Admin (`/admin`) | Dashboard (12 statistics and 4 charts), Applications Received (public forms), Clients (search, filters, register, edit, passport, login create/reset, activate/deactivate, photo), Applications (filters, create, full case management in 7 tabs), Appointments, Payments, Messages, Workflows editor, Settings (countries, subcategories, document checklists), Employees and roles, Audit log, My Password |
 
 The full specification, including the Sections 17+ that were missing from the brief, is in [`docs/SPEC-SECTIONS-17-PLUS.md`](docs/SPEC-SECTIONS-17-PLUS.md).
 
@@ -36,7 +36,7 @@ components/        UI components (progress ring, timeline, tables, forms…)
 lib/               Supabase clients, auth helpers, passport hashing, progress maths
 supabase/
   setup.sql        everything below in ONE file, for the Supabase SQL editor
-  migrations/      0001 schema · 0002 security (RLS + storage) · 0003 seed data
+  migrations/      0001 schema · 0002 security (RLS + storage) · 0003 seed data · 0004 public application forms
   bootstrap_admin.sql   makes the first Super Admin
   tests/           database behaviour tests
 tests/             unit tests
@@ -71,8 +71,15 @@ npm run dev                  # http://localhost:3000
 6. Import the repository into Vercel and add the environment variables from `.env.example`.
 7. Add the domain `portal.wordcares.com` in Vercel, then create the CNAME record it shows at your domain provider.
 
+## Application forms, WhatsApp and chat assistant
+
+- An existing portal needs `supabase/migrations/0004_application_requests.sql` run **once** in the Supabase SQL Editor before the forms can save. New installs get it from `setup.sql`.
+- Forms: `/apply/study`, `/apply/visit`, `/apply/immigration`. Add `?country=Italy` to preselect a destination. Questions are in `lib/application-form.ts`; destinations and services come from Admin → Settings.
+- WhatsApp numbers are in `lib/whatsapp.ts`.
+- The chat assistant appears after `ANTHROPIC_API_KEY` is added in Vercel and the site is redeployed. What it may say is in `lib/chat.ts`. `CHAT_DAILY_LIMIT` caps replies per 24 hours (default 300). It cannot read any client's case.
+
 ## Security notes
 
-- Never commit `.env.local`. Never expose `SUPABASE_SERVICE_ROLE_KEY` or `PASSPORT_HASH_SECRET`.
+- Never commit `.env.local`. Never expose `SUPABASE_SERVICE_ROLE_KEY`, `ANTHROPIC_API_KEY` or `PASSPORT_HASH_SECRET`.
 - **Never change `PASSPORT_HASH_SECRET` after launch.** Every client login depends on it.
 - Row Level Security is enabled on every table. Permissions are checked in both the server code and the database.
