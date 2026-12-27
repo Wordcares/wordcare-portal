@@ -1,3 +1,4 @@
+import { HelpWidget } from "@/components/help-widget";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
@@ -6,6 +7,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
       <SiteHeader />
       <main className="flex-1">{children}</main>
       <SiteFooter />
+      <HelpWidget chatEnabled={Boolean(process.env.ANTHROPIC_API_KEY)} />
     </div>
   );
 }

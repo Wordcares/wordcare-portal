@@ -1,13 +1,8 @@
 import Link from "next/link";
-import { ArrowRight, Bell, Briefcase, CalendarDays, FileCheck2, GraduationCap, Lock, Plane, Workflow } from "lucide-react";
+import { ArrowRight, Bell, CalendarDays, FileCheck2, Lock, Workflow } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { CategoryCards } from "@/components/category-cards";
 import { ProgressRing } from "@/components/progress-ring";
-
-const categories = [
-  { icon: GraduationCap, title: "Study Applications", text: "University admissions, student visas, foundation and language courses in the UK, Europe, Australia, Canada and more." },
-  { icon: Briefcase, title: "Immigration Applications", text: "Work permits, job seeker and digital nomad visas, residence permits, family reunification and more." },
-  { icon: Plane, title: "Visit Applications", text: "Tourist, family, business, medical and event visit visas, from documents to embassy appointment." },
-];
 
 const features = [
   { icon: Workflow, title: "Live application timeline", text: "See every stage of your case and what happens next." },
@@ -35,10 +30,10 @@ export default function HomePage() {
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild variant="brand" size="lg">
-                <Link href="/login">Client Login <ArrowRight /></Link>
+                <Link href="/apply">Apply Now <ArrowRight /></Link>
               </Button>
               <Button asChild variant="outline" size="lg" className="border-white/30 bg-transparent text-white hover:bg-white/10">
-                <Link href="/contact">Contact Wordcare</Link>
+                <Link href="/login">Client Login</Link>
               </Button>
             </div>
             <p className="mt-6 flex items-center gap-2 text-sm text-white/60">
@@ -62,15 +57,7 @@ export default function HomePage() {
 
       <section className="mx-auto max-w-6xl px-4 py-16">
         <h2 className="text-center text-3xl font-bold">Three ways we help you move abroad</h2>
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
-          {categories.map(({ icon: Icon, title, text }) => (
-            <div key={title} className="rounded-card border border-slate-200 bg-white p-6 shadow-sm">
-              <span className="flex size-12 items-center justify-center rounded-xl bg-brand-50 text-brand-600"><Icon className="size-6" /></span>
-              <h3 className="mt-4 text-lg font-semibold">{title}</h3>
-              <p className="mt-2 text-sm text-slate-600">{text}</p>
-            </div>
-          ))}
-        </div>
+        <div className="mt-10"><CategoryCards /></div>
       </section>
 
       <section className="bg-white">

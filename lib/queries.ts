@@ -1,6 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
-import type { Application, Country, Stage, Subcategory } from "@/lib/types";
+import type { AppCategory, Application, Country, Stage, Subcategory } from "@/lib/types";
 
 export type AppSummary = Application & {
   subcategory_name: string | null;
@@ -87,4 +87,12 @@ export async function unreadCount() {
   const supabase = await createClient();
   const { count } = await supabase.from("notifications").select("id", { count: "exact", head: true }).eq("is_read", false);
   return count ?? 0;
+}
+
+/** The signed-in client's category, when all of their applications share one. */
+export async function clientCategory(): Promise<AppCategory | undefined> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("applications").select("category");
+  const categories = new Set((data ?? []).map((a) => a.category as AppCategory));
+  return categories.size === 1 ? [...categories][0] : undefined;
 }

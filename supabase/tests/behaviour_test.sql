@@ -135,4 +135,37 @@ select (public.admin_stats() ->> 'total_applications')::int as total_apps,
        (public.admin_stats() ->> 'pending_documents')::int as pending_docs;
 do $$ begin assert (select count(*) from audit_log) > 0, 'audit log written'; end $$;
 do $$ begin assert (select count(*) from audit_log where entity='client_identity' and details::text like '%AB123%') = 0, 'passport not in audit'; end $$;
+
+-- ---- public application forms ---------------------------------------
+reset role;
+set role anon;
+do $$ begin
+  begin
+    insert into application_requests (reference, category, full_name, phone, email, city, nationality, destination, service, passport_status, previous_refusal, consent_at)
+    values ('', 'study', 'X', '0300', 'x@x.com', 'Lahore', 'Pakistani', 'Italy', 'PhD', 'no', false, now());
+    raise exception 'anon should not insert requests directly';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+reset role;
+set role service_role;
+insert into application_requests (reference, category, full_name, phone, email, city, nationality, destination, service, passport_status, previous_refusal, details, consent_at)
+values ('', 'study', 'New Applicant', '+923001234567', 'n@x.com', 'Lahore', 'Pakistani', 'Italy', 'Master''s Degree', 'no', false, '{"subject":"Data Science"}', now());
+reset role;
+set role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000c1', false);
+do $$ begin assert (select count(*) from application_requests) = 0, 'client cannot read requests'; end $$;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000f', false);
+do $$ begin assert (select count(*) from application_requests) = 0, 'finance cannot read requests'; end $$;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', false);
+update application_requests set status = 'contacted';
+do $$ begin
+  assert (select reference from application_requests) ~ '^WC-REQ-\d{4}-00001$', 'request reference';
+  assert (select status from application_requests) = 'contacted', 'staff can update status';
+  begin
+    update application_requests set full_name = 'Changed';
+    raise exception 'staff should not rewrite an applicant''s answers';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
 \echo ALL BEHAVIOUR TESTS PASSED

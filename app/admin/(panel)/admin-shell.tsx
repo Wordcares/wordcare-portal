@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
-  CalendarDays, ClipboardList, CreditCard, History, Inbox, KeyRound, LayoutDashboard, LogOut, Menu, Settings, Users, UserCog, Workflow, X,
+  CalendarDays, ClipboardList, CreditCard, FileInput, History, Inbox, KeyRound, LayoutDashboard, LogOut, Menu, Settings, Users, UserCog, Workflow, X,
 } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { STAFF_ROLE } from "@/lib/labels";
@@ -14,8 +14,11 @@ import { cn } from "@/lib/utils";
 const ALL: StaffRole[] = ["super_admin", "admin", "application_manager", "counsellor", "finance", "viewer"];
 const ADMINS: StaffRole[] = ["super_admin", "admin"];
 
+const CASE_ROLES: StaffRole[] = ["super_admin", "admin", "application_manager", "counsellor"];
+
 const nav = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, roles: ALL, exact: true },
+  { href: "/admin/requests", label: "Applications Received", icon: FileInput, roles: CASE_ROLES },
   { href: "/admin/clients", label: "Clients", icon: Users, roles: ALL },
   { href: "/admin/applications", label: "Applications", icon: ClipboardList, roles: ALL },
   { href: "/admin/appointments", label: "Appointments", icon: CalendarDays, roles: ALL },
@@ -28,9 +31,11 @@ const nav = [
   { href: "/admin/account", label: "My Password", icon: KeyRound, roles: ALL },
 ];
 
-export function AdminShell({ name, role, unreadMessages, children }: { name: string; role: StaffRole; unreadMessages: number; children: React.ReactNode }) {
+export function AdminShell({ name, role, unreadMessages, newRequests, children }: { name: string; role: StaffRole; unreadMessages: number; newRequests: number; children: React.ReactNode }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+
+  const counts: Record<string, number> = { "/admin/messages": unreadMessages, "/admin/requests": newRequests };
 
   const links = (
     <nav className="flex flex-col gap-0.5">
@@ -42,8 +47,8 @@ export function AdminShell({ name, role, unreadMessages, children }: { name: str
               active ? "bg-white/10 text-white" : "text-white/70 hover:bg-white/5 hover:text-white")}>
             <Icon className={cn("size-[18px]", active && "text-brand")} />
             <span className="flex-1">{label}</span>
-            {href === "/admin/messages" && unreadMessages > 0 ? (
-              <span className="rounded-full bg-brand px-2 py-0.5 text-xs font-bold text-white">{unreadMessages}</span>
+            {counts[href] > 0 ? (
+              <span className="rounded-full bg-brand px-2 py-0.5 text-xs font-bold text-white">{counts[href]}</span>
             ) : null}
           </Link>
         );

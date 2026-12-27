@@ -9,6 +9,8 @@ export type ApptStatus = "scheduled" | "confirmed" | "rescheduled" | "completed"
 export type PaymentStatus = "pending" | "partially_paid" | "paid" | "refunded" | "cancelled";
 export type StaffRole = "super_admin" | "admin" | "application_manager" | "counsellor" | "finance" | "viewer";
 
+export type RequestStatus = "new" | "contacted" | "registered" | "closed";
+
 export type Staff = {
   id: string;
   full_name: string;
@@ -152,3 +154,22 @@ export type AppEvent = {
 
 export type Country = { code: string; name: string; is_active: boolean; sort_order: number };
 export type Subcategory = { id: string; category: AppCategory; name: string; is_active: boolean; sort_order: number };
+
+export type ApplicationRequest = {
+  id: string;
+  reference: string;
+  category: AppCategory;
+  full_name: string;
+  phone: string;
+  email: string;
+  city: string;
+  nationality: string;
+  destination: string;
+  service: string;
+  passport_status: "yes" | "applied" | "no";
+  previous_refusal: boolean;
+  details: Record<string, string | number>;
+  message: string | null;
+  status: RequestStatus;
+  created_at: string;
+};

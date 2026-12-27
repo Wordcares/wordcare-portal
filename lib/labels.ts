@@ -1,5 +1,5 @@
 import type {
-  AppCategory, AppStatus, ApptStatus, ApptType, AttestStatus, AttestType, DocStatus, PaymentStatus, StaffRole, StageStatus,
+  AppCategory, AppStatus, ApptStatus, ApptType, AttestStatus, AttestType, DocStatus, PaymentStatus, RequestStatus, StaffRole, StageStatus,
 } from "./types";
 
 export type Tone = "success" | "progress" | "pending" | "warning" | "hold" | "danger" | "info";
@@ -86,6 +86,13 @@ export const PAYMENT_STATUS: Record<PaymentStatus, Meta> = {
   paid: { label: "Paid", tone: "success" },
   refunded: { label: "Refunded", tone: "info" },
   cancelled: { label: "Cancelled", tone: "danger" },
+};
+
+export const REQUEST_STATUS: Record<RequestStatus, Meta> = {
+  new: { label: "New", tone: "warning" },
+  contacted: { label: "Contacted", tone: "info" },
+  registered: { label: "Registered", tone: "success" },
+  closed: { label: "Closed", tone: "pending" },
 };
 
 export const STAFF_ROLE: Record<StaffRole, { label: string; description: string }> = {
